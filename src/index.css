@@ -1,0 +1,100 @@
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Outfit", ui-sans-serif, system-ui, sans-serif;
+  --color-primary: #332266;
+  --color-secondary: #337ce4;
+  --color-black: #000000;
+  --color-white: #ffffff;
+}
+
+body {
+  font-family: "Outfit", sans-serif;
+  background-color: #ffffff;
+  color: #1e293b;
+  min-height: 100vh;
+  margin: 0;
+  padding: 0;
+  overflow-x: hidden;
+}
+
+/* Animated Background Blobs */
+@keyframes blob {
+  0% { transform: translate(0px, 0px) scale(1); }
+  33% { transform: translate(40px, -60px) scale(1.2); }
+  66% { transform: translate(-30px, 30px) scale(0.8); }
+  100% { transform: translate(0px, 0px) scale(1); }
+}
+
+.animate-blob {
+  animation: blob 8s infinite alternate ease-in-out;
+}
+
+.animation-delay-2000 {
+  animation-delay: 2s;
+}
+
+.animation-delay-4000 {
+  animation-delay: 4s;
+}
+
+/* Glassmorphism Refinements for Light Theme */
+.glass-card {
+  background: rgba(255, 255, 255, 0.8);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  border: 1px solid rgba(51, 34, 102, 0.1);
+  box-shadow: 0 20px 40px -12px rgba(51, 34, 102, 0.1);
+}
+
+.glass-input {
+  background: rgba(255, 255, 255, 0.8);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(51, 34, 102, 0.2);
+  transition: all 0.3s ease;
+  color: #1e293b;
+}
+
+.glass-input:focus {
+  background: #ffffff;
+  border-color: #337ce4;
+  box-shadow: 0 0 15px rgba(51, 124, 228, 0.2);
+  outline: none;
+}
+
+.glow-button {
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.glow-button:hover {
+  box-shadow: 0 10px 20px rgba(51, 124, 228, 0.2);
+  transform: translateY(-2px);
+  background: rgba(51, 124, 228, 0.05);
+  border-color: rgba(51, 124, 228, 0.3);
+}
+
+.glow-button.selected {
+  box-shadow: 0 10px 25px rgba(51, 124, 228, 0.3);
+  border-color: #337ce4;
+  background: rgba(51, 124, 228, 0.1);
+}
+
+.progress-glow {
+  box-shadow: 0 0 15px rgba(51, 124, 228, 0.5);
+}
+
+/* Custom Scrollbar for Light Theme */
+::-webkit-scrollbar {
+  width: 8px;
+}
+::-webkit-scrollbar-track {
+  background: #f1f5f9;
+}
+::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
+}

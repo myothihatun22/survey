@@ -1,0 +1,146 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "A user of the survey application.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "The unique identifier of the user."
+        },
+        "username": {
+          "type": "string",
+          "description": "The user's username."
+        },
+        "avatar": {
+          "type": "string",
+          "description": "The user's avatar emoji."
+        },
+        "role": {
+          "type": "string",
+          "enum": ["user", "admin"],
+          "description": "The user's role."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "When the user was created."
+        }
+      },
+      "required": ["uid", "username", "avatar", "role"]
+    },
+    "SurveyQuestion": {
+      "title": "SurveyQuestion",
+      "description": "A question in the survey.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "The unique identifier of the question."
+        },
+        "type": {
+          "type": "string",
+          "enum": ["mood", "multiple-choice", "linear-scale"],
+          "description": "The type of the question."
+        },
+        "question": {
+          "type": "string",
+          "description": "The text of the question."
+        },
+        "options": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Options for multiple-choice questions."
+        },
+        "order": {
+          "type": "number",
+          "description": "The order of the question in the survey."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "When the question was created."
+        }
+      },
+      "required": ["type", "question", "order"]
+    },
+    "SurveyResponse": {
+      "title": "SurveyResponse",
+      "description": "A user's response to the survey.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "The ID of the user who submitted the response."
+        },
+        "username": {
+          "type": "string",
+          "description": "The username of the user who submitted the response."
+        },
+        "avatar": {
+          "type": "string",
+          "description": "The avatar of the user who submitted the response."
+        },
+        "answers": {
+          "type": "string",
+          "description": "JSON stringified object of question IDs to answers."
+        },
+        "submittedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "When the response was submitted."
+        }
+      },
+      "required": ["userId", "answers", "submittedAt"]
+    },
+    "AppSetting": {
+      "title": "AppSetting",
+      "description": "Application-wide settings.",
+      "type": "object",
+      "properties": {
+        "pin": {
+          "type": "string",
+          "description": "The survey access PIN."
+        },
+        "enabled": {
+          "type": "boolean",
+          "description": "Whether the PIN is enabled."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "When the setting was last updated."
+        }
+      }
+    }
+  },
+  "firestore": {
+    "users/{userId}": {
+      "schema": {
+        "$ref": "#/entities/User"
+      },
+      "description": "Stores user profiles."
+    },
+    "surveys/{surveyId}": {
+      "schema": {
+        "$ref": "#/entities/SurveyQuestion"
+      },
+      "description": "Stores survey questions."
+    },
+    "responses/{responseId}": {
+      "schema": {
+        "$ref": "#/entities/SurveyResponse"
+      },
+      "description": "Stores user survey responses."
+    },
+    "settings/{settingId}": {
+      "schema": {
+        "$ref": "#/entities/AppSetting"
+      },
+      "description": "Stores application-wide settings."
+    }
+  }
+}

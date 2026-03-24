@@ -1,0 +1,123 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ===============================================================
+    // Assumed Data Model
+    // ===============================================================
+    //
+    // Collection: users
+    // Document ID: {userId}
+    // Fields:
+    //   - uid: string (required) - The unique identifier of the user.
+    //   - username: string (required) - The user's username.
+    //   - avatar: string (required) - The user's avatar emoji.
+    //   - role: string (required) - 'user' or 'admin'.
+    //   - createdAt: string (optional) - ISO 8601 date string.
+    //
+    // Collection: surveys
+    // Document ID: {surveyId}
+    // Fields:
+    //   - id: string (optional) - The unique identifier of the question.
+    //   - type: string (required) - 'mood', 'multiple-choice', 'linear-scale'.
+    //   - question: string (required) - The text of the question.
+    //   - options: list (optional) - Options for multiple-choice questions.
+    //   - order: number (required) - The order of the question.
+    //   - createdAt: string (optional) - ISO 8601 date string.
+    //
+    // Collection: responses
+    // Document ID: {responseId}
+    // Fields:
+    //   - userId: string (required) - The ID of the user who submitted the response.
+    //   - username: string (optional) - The username of the user.
+    //   - avatar: string (optional) - The avatar of the user.
+    //   - answers: string (required) - JSON stringified object of question IDs to answers.
+    //   - submittedAt: string (required) - ISO 8601 date string.
+    //
+    // ===============================================================
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+    
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    function isDocOwner() {
+      return isAuthenticated() && request.auth.uid == resource.data.uid;
+    }
+
+    function isAdmin() {
+      return isAuthenticated() && 
+        (get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin' ||
+         (request.auth.token.email == "mmm96012@gmail.com" && request.auth.token.email_verified == true));
+    }
+
+    function uidUnchanged() {
+      return !('uid' in request.resource.data) || request.resource.data.uid == request.auth.uid;
+    }
+
+    function uidNotModified() {
+      return !('uid' in request.resource.data) || request.resource.data.uid == resource.data.uid;
+    }
+
+    function hasRequiredFields(fields) {
+      return request.resource.data.keys().hasAll(fields);
+    }
+
+    function isValidEmail(email) {
+      return email is string && email.matches("^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$");
+    }
+
+    function isValidDateString(dateStr) {
+      return dateStr is string && dateStr.matches("^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}.*Z?$");
+    }
+
+    // ===============================================================
+    // Domain Validators
+    // ===============================================================
+
+    function isValidUser(data) {
+      return hasRequiredFields(['uid', 'username', 'avatar', 'role']) &&
+             data.uid is string && data.uid.size() > 0 && data.uid.size() < 100 &&
+             data.username is string && data.username.size() > 0 && data.username.size() < 100 &&
+             data.avatar is string && data.avatar.size() > 0 && data.avatar.size() < 20 &&
+             data.role in ['user', 'admin'] &&
+             (!('createdAt' in data) || isValidDateString(data.createdAt));
+    }
+
+    function isValidSurvey(data) {
+      return hasRequiredFields(['type', 'title', 'order']) &&
+             (!('id' in data) || (data.id is string && data.id.size() < 100)) &&
+             data.type in ['mood', 'multiple-choice', 'linear-scale'] &&
+             data.title is string && data.title.size() > 0 && data.title.size() < 1000 &&
+             (!('subtitle' in data) || (data.subtitle is string && data.subtitle.size() < 1000)) &&
+             (!('options' in data) || (data.options is list && data.options.size() < 50)) &&
+             data.order is number &&
+             (!('createdAt' in data) || isValidDateString(data.createdAt));
+    }
+
+    function isValidResponse(data) {
+      return hasRequiredFields(['userId', 'answers', 'submittedAt']) &&
+             data.userId is string && data.userId.size() > 0 && data.userId.size() < 100 &&
+             (!('username' in data) || (data.username is string && data.username.size() < 100)) &&
+             (!('avatar' in data) || (data.avatar is string && data.avatar.size() < 200)) &&
+             data.answers is string && data.answers.size() < 10000 && // JSON string
+             isValidDateString(data.submittedAt);
+    }
+
+    // ===============================================================
+    // Rules
+    // ===============================================================
+
+    match /{path=**} {
+      allow read, write: if true;
+    }
+  }
+}
